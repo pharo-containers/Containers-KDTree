@@ -1,5 +1,5 @@
 Class {
-	#name : 'CTVMProfilerRunner',
+	#name : 'CTKDTreeVMProfilerRunner',
 	#superclass : 'Object',
 	#instVars : [
 		'benchmarkClass',
@@ -12,12 +12,12 @@ Class {
 }
 
 { #category : 'accessing' }
-CTVMProfilerRunner >> benchmarkClass: aClass [
+CTKDTreeVMProfilerRunner >> benchmarkClass: aClass [
 	benchmarkClass := aClass
 ]
 
 { #category : 'export' }
-CTVMProfilerRunner >> exportToJson [
+CTKDTreeVMProfilerRunner >> exportToJson [
 	| dict fileRef |
 	dict := Dictionary new.
 	dict at: 'benchmark' put: benchmarkClass name asString.
@@ -35,7 +35,7 @@ CTVMProfilerRunner >> exportToJson [
 ]
 
 { #category : 'running' }
-CTVMProfilerRunner >> run [
+CTKDTreeVMProfilerRunner >> run [
 	| startBytes startGC startTime endBytes endGC endTime instance |
 	
 	instance := benchmarkClass new.
