@@ -1,3 +1,31 @@
+"
+I am a k-d tree: a binary tree that stores points of a k-dimensional space (2D map coordinates, 3D positions, ...) and finds the points nearest to a query point without comparing it with every stored point. Each level of the tree splits the space on one coordinate, cycling through the coordinates.
+
+I grow one point at a time: `add:` and `addAll:` insert points, `includes:` tests whether a point is stored, `nearest:` answers the closest point and `nearest:k:` the k closest points, nearest first. My nodes are `CTKDTreeNode`s.
+
+## Examples
+
+```
+CTKDTree exampleNearestNeighbours
+```
+
+## Design Rationale
+
+- I am the dynamic k-d tree of this package. `CTBalancedKDTree`, imported from PolyMath, is the alternative: it is built once from all its points with `withAll:`, is always balanced and has no `add:`, and its subclass `CTIndexedKDTree` answers the indices of the neighbours and their distances. Use me for a set of points that changes over time and for a collection-like API; use `CTBalancedKDTree` for a fixed set of points that is searched many times.
+- I insert each point at a leaf and never rebalance, so my shape depends on the insertion order: in random order searches stay around O(log N), already sorted points degrade them towards O(N).
+- I keep duplicates: adding the same point twice creates two nodes.
+
+## Usage
+
+- My clients create me with `new` (2 dimensions) or `new dimensions: k`, then send me `add:` or `addAll:`. A point is a sequenceable collection of k numbers, such as `#(2 3)`.
+- I am mutable and not safe to change from several processes at the same time. Points cannot be removed.
+
+## Invariants and Assumptions
+
+- Every point has exactly `dimensions` coordinates: `add:`, `includes:` and `nearest:` fail on an assertion otherwise (`nearest:k:` does not check).
+- On an empty tree, `nearest:` answers `nil` and `nearest:k:` an empty collection.
+
+"
 Class {
 	#name : 'CTKDTree',
 	#superclass : 'Object',
@@ -9,6 +37,26 @@ Class {
 	#category : 'Containers-KDTree',
 	#package : 'Containers-KDTree'
 }
+
+{ #category : 'examples' }
+CTKDTree class >> exampleNearestNeighbours [
+	"The two points of instanceSixPoints nearest to (9, 2): #(8 1) and #(7 2)."
+
+	<example>
+	^ (self instanceSixPoints nearest: #( 9 2 ) k: 2) inspect
+
+]
+
+{ #category : 'instances' }
+CTKDTree class >> instanceSixPoints [
+	"A 2D tree with six points."
+
+	<sampleInstance>
+	^ self new
+		  addAll: #( #( 2 3 ) #( 5 4 ) #( 9 6 ) #( 4 7 ) #( 8 1 ) #( 7 2 ) );
+		  yourself
+
+]
 
 { #category : 'adding' }
 CTKDTree >> add: aPoint [
