@@ -2,7 +2,11 @@
 
 A high-performance **K-D Tree** (K-Dimensional Tree) for Pharo that supports arbitrary dimensional spaces (2D, 3D, 4D, N-D). It provides exact match lookups and nearest-neighbor spatial queries with average $O(\log N)$ time complexity.
 
-![Pharo 14+](https://img.shields.io/badge/Pharo-14%2B-informational) ![License MIT](https://img.shields.io/badge/License-MIT-success)
+[![CI](https://github.com/pharo-containers/Containers-KDTree/actions/workflows/CI.yml/badge.svg)](https://github.com/pharo-containers/Containers-KDTree/actions/workflows/CI.yml)
+[![Pharo 13](https://img.shields.io/badge/Pharo-13-%23aac9ff.svg)](https://pharo.org)
+[![Pharo 14](https://img.shields.io/badge/Pharo-14-%23aac9ff.svg)](https://pharo.org)
+[![Pharo 15](https://img.shields.io/badge/Pharo-15-%23aac9ff.svg)](https://pharo.org)
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ---
 
@@ -21,7 +25,7 @@ To install `Containers-KDTree`, open the Playground (`Ctrl + O + W`) in your Pha
 ```smalltalk
 Metacello new
   baseline: 'ContainersKDTree';
-  repository: 'github://pharo-containers/Containers-KDTree/src';
+  repository: 'github://pharo-containers/Containers-KDTree:master/';
   load.
 ```
 
@@ -32,7 +36,7 @@ Add the following snippet to your own Metacello baseline:
 ```smalltalk
 spec
   baseline: 'ContainersKDTree'
-  with: [ spec repository: 'github://pharo-containers/Containers-KDTree/src' ].
+  with: [ spec repository: 'github://pharo-containers/Containers-KDTree:master/' ].
 ```
 
 ---
@@ -119,6 +123,11 @@ Benchmarks measure the core tree construction and multi-dimensional query operat
 **Conclusion:** The optimized spatial distance pruning allows tens of thousands of complex nearest-neighbor and bounded K-nearest calculations to execute in a fraction of a second. The 0.0 ms Full GC times across all query benchmarks prove a highly stable memory footprint with zero mid-traversal garbage collection stalls.
 
 ---
+
+## Credits
+
+- The KD-tree implementation, its tests and benchmarks were written by [HossamSaberr](https://github.com/HossamSaberr) during Google Summer of Code 2026.
+- The original KD-tree comes from [PolyMath](https://github.com/PolyMathOrg/PolyMath) (`Math-KDTree`), by the PolyMath community, under the MIT license.
 
 ## Contributing
 
