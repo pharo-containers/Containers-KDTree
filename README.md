@@ -1,6 +1,20 @@
 # Containers-KDTree
 
-A high-performance **K-D Tree** (K-Dimensional Tree) for Pharo that supports arbitrary dimensional spaces (2D, 3D, 4D, N-D). It provides exact match lookups and nearest-neighbor spatial queries with average $O(\log N)$ time complexity.
+K-D Trees (K-Dimensional Trees) for Pharo that support arbitrary dimensional spaces (2D, 3D, 4D, N-D). They find the nearest neighbours of a point with average $O(\log N)$ time complexity.
+
+The package offers two implementations:
+
+| | `CTKDTree` | `CTBalancedKDTree` (and `CTIndexedKDTree`) |
+| :--- | :--- | :--- |
+| Origin | written for Pharo Containers (GSoC 2026) | imported from [PolyMath](https://github.com/PolyMathOrg/PolyMath) |
+| Building | incremental: `add:`, `addAll:` | once, from all the points: `withAll:` |
+| Shape | depends on the insertion order (no rebalancing) | always balanced (median split) |
+| Changing the points | `add:` at any time | build a new tree |
+| Queries | `nearest:`, `nearest:k:`, `includes:` | `nnSearch:i:` |
+| Answers | points | points, or indices and squared distances with `CTIndexedKDTree` |
+| Use it for | a set of points that changes over time, collection-like use | a fixed set of points searched many times |
+
+`CTStupidNN` is a brute-force nearest-neighbour search, used as the reference in the tests.
 
 [![CI](https://github.com/pharo-containers/Containers-KDTree/actions/workflows/CI.yml/badge.svg)](https://github.com/pharo-containers/Containers-KDTree/actions/workflows/CI.yml)
 [![Pharo 13](https://img.shields.io/badge/Pharo-13-%23aac9ff.svg)](https://pharo.org)
@@ -88,10 +102,28 @@ The tree enforces strict dimensionality and state checks to prevent silent failu
 tree3D add: #(2 3). "Throws Error: Dimension mismatch. Expected 3D point."
 
 emptyTree := CTKDTree new.
-emptyTree nearest: #(1 1). "Throws CollectionIsEmpty Error"
+emptyTree nearest: #(1 1). "=> nil"
 ```
 
 ---
+
+### Balanced and indexed trees
+
+```smalltalk
+"Build a balanced tree once from all the points"
+tree := CTBalancedKDTree withAll: { #(2 3) . #(5 4) . #(9 6) . #(4 7) . #(8 1) . #(7 2) }.
+
+"The nearest point, then the 2 nearest points, nearest first"
+tree nnSearch: #(9 2) i: 1. "=> #(8 1)"
+tree nnSearch: #(9 2) i: 2. "=> #(#(8 1) #(7 2))"
+
+"CTIndexedKDTree answers positions in the original collection, with squared distances"
+indexed := CTIndexedKDTree withAll: { #(2 3) . #(5 4) . #(9 6) . #(4 7) . #(8 1) . #(7 2) }.
+indexed nnSearch: #(9 2) i: 1. "=> 5"
+indexed nnSearch: #(9 2) i: 2. "=> #(#(5 2.0) #(6 4.0))"
+```
+
+The class-side `example…` and `instance…` methods of `CTKDTree`, `CTBalancedKDTree` and `CTIndexedKDTree` show the same queries.
 
 ## Time & Space Complexity
 
@@ -108,7 +140,28 @@ emptyTree nearest: #(1 1). "Throws CollectionIsEmpty Error"
 
 ---
 
-## Performance & Empirical Proof
+## Benchmarks
+
+The `Benchmarks` group (`Containers-KDTree-Benchmarks`, loaded by default) holds two sets of benchmarks:
+
+- the `CTKDTree` benchmarks and simulations below (`CTKDTreeBenchmarker`);
+- `CTBalancedKDTreeBenchmark`, from PolyMath, which builds and searches `CTIndexedKDTree`s against `CTStupidNN`. It uses [SMark](https://github.com/smarr/SMark), which the baseline loads:
+
+```smalltalk
+CTBalancedKDTreeBenchmark run: 5 with: Array.
+CTBalancedKDTreeBenchmark fastRun: 5 with: Float32Array.
+```
+
+To load only the trees, without the benchmarks and SMark, load the `Core` group:
+
+```smalltalk
+Metacello new
+  baseline: 'ContainersKDTree';
+  repository: 'github://pharo-containers/Containers-KDTree:master/';
+  load: 'Core'.
+```
+
+### Performance of `CTKDTree`
 
 Benchmarks measure the core tree construction and multi-dimensional query operations in isolation. By optimizing the traversal logic and dynamically managing bounded priority queues for K-nearest queries, the garbage collection (GC) overhead is minimized.
 
