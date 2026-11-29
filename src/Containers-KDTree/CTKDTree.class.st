@@ -22,7 +22,7 @@ CTKDTree exampleNearestNeighbours
 
 ## Invariants and Assumptions
 
-- Every point has exactly `dimensions` coordinates: `add:`, `nearest:` and `nearest:k:` fail on an assertion otherwise.
+- Every point has exactly `dimensions` coordinates: `add:`, `includes:` and `nearest:` fail on an assertion otherwise (`nearest:k:` does not check).
 - On an empty tree, `nearest:` answers `nil` and `nearest:k:` an empty collection.
 
 "
