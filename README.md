@@ -39,7 +39,7 @@ To install `Containers-KDTree`, open the Playground (`Ctrl + O + W`) in your Pha
 ```smalltalk
 Metacello new
   baseline: 'ContainersKDTree';
-  repository: 'github://pharo-containers/Containers-KDTree:master/';
+  repository: 'github://pharo-containers/Containers-KDTree:v1.0.0/';
   load.
 ```
 
@@ -50,7 +50,7 @@ Add the following snippet to your own Metacello baseline:
 ```smalltalk
 spec
   baseline: 'ContainersKDTree'
-  with: [ spec repository: 'github://pharo-containers/Containers-KDTree:master/' ].
+  with: [ spec repository: 'github://pharo-containers/Containers-KDTree:v1.0.0/' ].
 ```
 
 ---
@@ -157,7 +157,7 @@ To load only the trees, without the benchmarks and SMark, load the `Core` group:
 ```smalltalk
 Metacello new
   baseline: 'ContainersKDTree';
-  repository: 'github://pharo-containers/Containers-KDTree:master/';
+  repository: 'github://pharo-containers/Containers-KDTree:v1.0.0/';
   load: 'Core'.
 ```
 
